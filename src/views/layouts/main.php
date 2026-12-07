@@ -19,7 +19,22 @@ Yii::$app->get('themeManager')->registerAssets();
     <?php // Was missing entirely - the browser fell back to fetching /favicon.ico as a
     // static file (public/favicon.ico), which is the same physical file for every
     // brand sharing this codebase regardless of the per-brand 'favicon.ico' param. ?>
-    <?php if (!empty(Yii::$app->params['favicon.ico'])) : ?>
+    <?php if (!empty(Yii::$app->params['favicon.dir'])) : ?>
+        <?php // A full favicon set: link each file of it that the directory has.
+        [$faviconPath, $faviconUrl] = Yii::$app->assetManager->publish(Yii::$app->params['favicon.dir']);
+        $faviconLinks = [
+            'favicon.ico' => ['rel' => 'icon', 'sizes' => 'any'],
+            'favicon.svg' => ['rel' => 'icon', 'type' => 'image/svg+xml'],
+            'favicon-32x32.png' => ['rel' => 'icon', 'type' => 'image/png', 'sizes' => '32x32'],
+            'favicon-16x16.png' => ['rel' => 'icon', 'type' => 'image/png', 'sizes' => '16x16'],
+            'apple-touch-icon.png' => ['rel' => 'apple-touch-icon'],
+        ];
+        foreach ($faviconLinks as $file => $options) {
+            if (is_file("$faviconPath/$file")) {
+                echo Html::tag('link', '', $options + ['href' => "$faviconUrl/$file"]), "\n";
+            }
+        } ?>
+    <?php elseif (!empty(Yii::$app->params['favicon.ico'])) : ?>
         <link rel="shortcut icon" href="<?= Yii::$app->assetManager->publish(Yii::$app->params['favicon.ico'])[1] ?>">
     <?php endif ?>
     <?php $this->head() ?>
