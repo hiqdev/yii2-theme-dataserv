@@ -13,6 +13,11 @@ Yii::$app->get('themeManager')->registerAssets();
 <html lang="<?= Yii::$app->language ?>">
 <head>
     <meta charset="<?= Yii::$app->charset ?>">
+    <?php // Cookiebot must be the first script on the page for its auto-blocking mode
+    // to hold back every other cookie-setting script until consent is given. ?>
+    <?php if (!empty(Yii::$app->params['cookiebot.cbid'])) : ?>
+        <script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="<?= Html::encode(Yii::$app->params['cookiebot.cbid']) ?>" data-blockingmode="auto" type="text/javascript"></script>
+    <?php endif ?>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?= Html::csrfMetaTags() ?>
     <title><?= Html::encode($this->title) ?></title>
