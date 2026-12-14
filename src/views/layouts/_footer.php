@@ -5,6 +5,7 @@ use hiqdev\thememanager\widgets\CopyrightYears;
 use hiqdev\thememanager\widgets\OrganizationLink;
 use hiqdev\thememanager\widgets\PoweredBy;
 use hiqdev\thememanager\widgets\SocialLinks;
+use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\widgets\Menu;
 
@@ -51,6 +52,23 @@ $bigfootMenuItmes = []; // todo: where is the BigFoot menu??
             <div class="text-center">
                 <?= AbstractFooterMenu::widget([], ['options' => ['class' => 'list-inline']]) ?>
             </div>
+            <?php // Optional linked badges (e.g. an accreditation logo) under the footer menu:
+            // 'footer.badges' => [['image' => path or alias, 'url' => ..., 'label' => ...], ...] ?>
+            <?php if (!empty(Yii::$app->params['footer.badges'])) : ?>
+                <div class="text-center footer-badges">
+                    <?php foreach (Yii::$app->params['footer.badges'] as $badge) : ?>
+                        <?php
+                        $image = $badge['image'] ?? null;
+                        if ($image !== null && !preg_match('#^(https?:)?//#', $image)) {
+                            $image = Yii::$app->assetManager->publish($image)[1];
+                        }
+                        $content = ($image !== null ? Html::img($image, ['alt' => $badge['label'] ?? '']) : '')
+                            . (isset($badge['label']) ? ' ' . Html::tag('span', Html::encode($badge['label'])) : '');
+                        ?>
+                        <?= Html::a($content, $badge['url'], ['target' => '_blank', 'rel' => 'nofollow noopener']) ?>
+                    <?php endforeach ?>
+                </div>
+            <?php endif ?>
         </div>
     </div>
 </div>
